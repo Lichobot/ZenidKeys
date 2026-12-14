@@ -88,8 +88,9 @@ try {
     # Set the COSIGN_EXPERIMENTAL env variable to enable the experimental features
     $env:COSIGN_EXPERIMENTAL = 1
 
-    # "$_" turns the stderr lines that Windows PowerShell 5.1 wraps in error records back into plain text
-    & $cosign_path verify-blob $checksums_path --signature "$unzipped_signature_path/checksums.sig" --certificate "$unzipped_signature_path/checksums.pem" --certificate-identity-regexp=https://github.com/ZenIDTeam/ZenID/ --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-github-workflow-name "$workflow_name" 2>&1 | ForEach-Object { "$_" } | Select-Object -Last 1 | ForEach-Object { 
+    # Windows PowerShell 5.1 turns stderr lines into errors, which stop the script when $ErrorActionPreference is Stop
+    $ErrorActionPreference = 'Continue'
+    & $cosign_path verify-blob $checksums_path --signature "$unzipped_signature_path/checksums.sig" --certificate "$unzipped_signature_path/checksums.pem" --certificate-identity-regexp '^https://github\.com/ZenIDTeam/ZenID/' --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-github-workflow-repository "$repository" --certificate-github-workflow-name "$workflow_name" 2>&1 | ForEach-Object { "$_" } | Select-Object -Last 1 | ForEach-Object { 
         $color = "Red"
         If ($_.Trim() -eq 'Verified OK') { 
             $color = "Green"
